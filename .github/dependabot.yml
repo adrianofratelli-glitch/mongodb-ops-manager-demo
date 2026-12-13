@@ -14,6 +14,16 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "anyio"  # teto declarado no manifesto
+        versions: [">=5"]
+      - dependency-name: "httpx"  # teto declarado no manifesto
+        versions: [">=1"]
+      - dependency-name: "pymongo"  # teto declarado no manifesto
+        versions: [">=5"]
+      - dependency-name: "pytest"  # teto declarado no manifesto
+        versions: [">=10"]
+      - dependency-name: "starlette"  # teto declarado no manifesto
+        versions: [">=2"]
   - package-ecosystem: npm
     directory: "/frontend"
     versioning-strategy: increase-if-necessary
