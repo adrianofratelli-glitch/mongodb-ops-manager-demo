@@ -3,7 +3,7 @@ import Card from '@leafygreen-ui/card'
 import Badge from '@leafygreen-ui/badge'
 import Button from '@leafygreen-ui/button'
 import Icon from '@leafygreen-ui/icon'
-import { spacing } from '@leafygreen-ui/tokens'
+
 import { PageHeader, DataTable, Loading } from '../components/ui'
 import { API } from '../api/client'
 import { baixarCsv } from '../lib/csv'

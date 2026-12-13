@@ -1,4 +1,4 @@
-import { H2, H3, Body, Subtitle, Description } from '@leafygreen-ui/typography'
+import { H2, H3, Body, Description } from '@leafygreen-ui/typography'
 import Card from '@leafygreen-ui/card'
 import { palette } from '@leafygreen-ui/palette'
 import { spacing } from '@leafygreen-ui/tokens'

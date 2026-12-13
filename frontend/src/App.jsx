@@ -29,7 +29,7 @@ function Shell() {
         'perf-advisor': p.index_suggestions?.length || 0,
         backup: a ? undefined : undefined,
       })
-    } catch (e) { /* backend offline — segue */ }
+    } catch { /* backend offline — segue */ }
   }, [])
 
   useEffect(() => {

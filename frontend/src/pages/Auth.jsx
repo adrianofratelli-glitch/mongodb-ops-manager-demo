@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import Card from '@leafygreen-ui/card'
-import Badge from '@leafygreen-ui/badge'
 import Button from '@leafygreen-ui/button'
 import Toggle from '@leafygreen-ui/toggle'
 import { Subtitle, Body, Description } from '@leafygreen-ui/typography'

@@ -91,7 +91,7 @@ def test_process_restart_starts_from_seed():
 
 
 @pytest.mark.parametrize("name", [
-    "", " ", "a" * 65, "rs prod", "rs​prod", "‮rsprod", "rs-🔥", "../etc", "$where", "-leading-dash",
+    "", " ", "a" * 65, "rs prod", "rs\u200bprod", "\u202ersprod", "rs-🔥", "../etc", "$where", "-leading-dash",
 ])
 def test_hostile_cluster_names_are_rejected(name):
     response = client.post("/api/clusters", json={"name": name, "type": "Replica Set"})
