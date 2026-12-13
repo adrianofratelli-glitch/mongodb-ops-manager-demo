@@ -60,7 +60,7 @@ returns everything to that seed, including in-flight upgrades and restores.
 **Publish a new live-demo version:**
 
 ```bash
-./deploy-pages.sh   # static mock build → GitHub Pages (new commit on gh-pages, no force-push)
+./deploy-pages.sh   # optional: re-run the Pages workflow (it already deploys after CI passes on main)
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for architecture, endpoints, and manual

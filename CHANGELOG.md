@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- GitHub Pages is now published by `.github/workflows/pages.yml` after CI passes on every push to `main` (Pages source: GitHub Actions). The manual `deploy-pages.sh` flow had left the public mock at 1.2.1 while `main` was at 1.4.0; the `gh-pages` branch is no longer used and `deploy-pages.sh` only re-runs the workflow.
+
 ## 1.4.0 (2026-11-13)
 
 - Product fidelity without a cluster (ADR `docs/adr/0002-simulacao-fiel-sem-cluster.md`, sources in `docs/status-de-produto.md`): single source `frontend/src/api/product_status.json` (Ops Manager 9.0.1, agents 109.0.x, support matrix) read by backend and mock; creating a cluster on MongoDB 4.4/5.0 is refused (EOL on Ops Manager 9.0), 6.0 is created with a *Deprecated* warning; `GET /api/meta` exposes `support_matrix`, `agent_latest`, `checked_on`.
