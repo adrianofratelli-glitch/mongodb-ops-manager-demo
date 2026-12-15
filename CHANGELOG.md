@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refactor: `backend/main.py` (1,314 lines) is now the `backend/main/` package with nine submodules (`nucleo`, `apoio`, `ciclo`, `rotas_clusters`, `automacao`, `metricas`, `laboratorio`, `backups`, `alertas_acesso`), each under 250 lines. `uvicorn main:app` and the OpenAPI document (route order included) are unchanged. Each name lives in one submodule; reading `main.X` resolves in its owner, assigning on the package raises and names the owner. Tests patch the owner; the fake clock goes to every submodule that imports `time`; the restart test re-imports the whole package and puts the original back.
+
 - GitHub Pages is now published by `.github/workflows/pages.yml` after CI passes on every push to `main` (Pages source: GitHub Actions). The manual `deploy-pages.sh` flow had left the public mock at 1.2.1 while `main` was at 1.4.0; the `gh-pages` branch is no longer used and `deploy-pages.sh` only re-runs the workflow.
 
 ## 1.4.0 (2026-11-13)

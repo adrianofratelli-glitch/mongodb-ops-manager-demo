@@ -11,7 +11,7 @@ cluster MongoDB de verdade.
 Importante para responder ao gestor sem hesitar: **não há banco de dados
 real nesta PoV**. Todo o estado (clusters, nós, agents, snapshots, alertas,
 usuários, métricas) é uma estrutura Python em memória (`backend/data.py`),
-manipulada por endpoints REST em `backend/main.py`. Não existe `pymongo`,
+manipulada por endpoints REST em `backend/main/`. Não existe `pymongo`,
 `MongoClient` real nem conexão com Atlas em lugar nenhum do código de
 aplicação — a única menção a `MongoClient`/`pymongo` é texto estático dentro
 do modal "Connect" (`frontend/src/modals/ConnectModal.jsx`), que mostra ao
@@ -43,7 +43,7 @@ IA, prompt ou modelo de linguagem envolvida. Por isso não existe
 | Frontend | React + Vite + `@leafygreen-ui` (design system oficial MongoDB) | `frontend/` |
 | Gráficos | `@lg-charts/core` | `frontend/src/components/LineChart.jsx` |
 | HTTP client | axios | `frontend/src/api/client.js` |
-| Backend | Python FastAPI, estado em memória | `backend/main.py` |
+| Backend | Python FastAPI, estado em memória | `backend/main/` |
 | Estado inicial ("seed") | JSON único lido pelos dois modos | `frontend/src/api/seed.json` (carregado por `backend/data.py` e importado por `mock.js`) |
 | Modo estático (GitHub Pages) | mesma API reimplementada 100% no cliente | `frontend/src/api/mock.js` |
 
@@ -65,7 +65,7 @@ Browser (:5377)
        │  prod estático (GitHub Pages): VITE_USE_MOCK=1 → frontend/src/api/mock.js
        │       (mesma lógica de negócio, sem servidor)
        ▼
-FastAPI (:8077)  — backend/main.py
+FastAPI (:8077)  — backend/main/
   └─ STATE = data.seed()   (dict Python em memória, protegido por RLock)
        ├─ clusters / nodes
        ├─ agents (Automation Agent simulado)
@@ -133,7 +133,7 @@ separados, reaproveitados pelo navegador entre deploys.
   requisições do Uvicorn. Com o lock, a segunda requisição recebe `409`
   de forma determinística em vez de gerar duplicata.
 - **Métricas como random walk com reversão à média, não valores aleatórios
-  soltos** (`backend/main.py`, função `_walk`) — o gráfico
+  soltos** (`backend/main/metricas.py`, função `_walk`) — o gráfico
   precisa "andar" de forma contínua e plausível a cada segundo, e reagir
   a ações da demo (step down, resync, nó com disco cheio). Um sorteio
   independente por chamada deixaria o gráfico com serrilhado sem sentido

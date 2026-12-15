@@ -7,7 +7,7 @@
 A simulação (dashboard, deployments, backup, alertas, segurança) continua sem
 banco: o dado vem de uma estrutura em memória carregada de
 `frontend/src/api/seed.json` por `backend/data.py` e é filtrado com list
-comprehension em `backend/main.py`.
+comprehension em `backend/main/`.
 
 A exceção, opcional, é o **laboratório real do Performance Advisor**
 (`backend/lab.py`, rotas `/api/lab/*`). Com `MONGODB_URI` definido, ele usa
@@ -78,12 +78,12 @@ query de banco.
 
 | O que faz | Onde (arquivo:linha) | Exemplo |
 |---|---|---|
-| Conta clusters saudáveis / com warning, soma hosts | `backend/main.py` (`get_dashboard`) | `healthy = sum(1 for c in clusters if c["status"] == "healthy")` |
-| Acha o alerta mais severo ainda não reconhecido (equivalente a `$match` + `$sort` + `$limit 1`) | `backend/main.py` (`_top_alert`) | `sorted(abertos, key=lambda x: ordem.get(x["sev"], 9))[0]` |
-| Soma conexões de todos os nós do cluster | `backend/main.py` (`_point`, `get_realtime`) | `sum(n.get("conn", 0) for n in c["nodes"]) or 40` |
-| Fecha alertas de um cluster removido (equivalente a `deleteMany` filtrado) | `backend/main.py` (`_close_alerts_for`) | filtra `STATE["alerts_open"]` por `target.split(" / ")[0] == cluster_name` |
-| Protegidos por backup = clusters não-standalone | `backend/main.py` (`get_backup`) | `sum(1 for c in STATE["clusters"] if c["type"] != "standalone")` |
-| Janela de PIT por cluster (min/max de `created` dos snapshots) e soma de tamanho | `backend/main.py` (`_pit_windows`, `get_backup`) | equivalente a `$group` por cluster com `$min`/`$max`/`$sum` |
+| Conta clusters saudáveis / com warning, soma hosts | `backend/main/ciclo.py` (`get_dashboard`) | `healthy = sum(1 for c in clusters if c["status"] == "healthy")` |
+| Acha o alerta mais severo ainda não reconhecido (equivalente a `$match` + `$sort` + `$limit 1`) | `backend/main/ciclo.py` (`_top_alert`) | `sorted(abertos, key=lambda x: ordem.get(x["sev"], 9))[0]` |
+| Soma conexões de todos os nós do cluster | `backend/main/metricas.py` (`_point`, `get_realtime`) | `sum(n.get("conn", 0) for n in c["nodes"]) or 40` |
+| Fecha alertas de um cluster removido (equivalente a `deleteMany` filtrado) | `backend/main/ciclo.py` (`_close_alerts_for`) | filtra `STATE["alerts_open"]` por `target.split(" / ")[0] == cluster_name` |
+| Protegidos por backup = clusters não-standalone | `backend/main/backups.py` (`get_backup`) | `sum(1 for c in STATE["clusters"] if c["type"] != "standalone")` |
+| Janela de PIT por cluster (min/max de `created` dos snapshots) e soma de tamanho | `backend/main/backups.py` (`_pit_windows`, `get_backup`) | equivalente a `$group` por cluster com `$min`/`$max`/`$sum` |
 
 Motivo de existirem assim: o objetivo da PoV é demonstrar a *tela* do Ops
 Manager, não performance de agregação. Implementar isso com MongoDB real
@@ -109,7 +109,7 @@ a sugestão pelo `id` (segundo clique: 404) e troca a slow query ligada para o
 
 Os números "dinâmicos" (`avg_query_ms`, `slow_count`, `collections_scanned`,
 `avg_query_delta_pct`) continuam sorteados a cada chamada em
-`backend/main.py` (`get_perf_advisor`), marcados `"simulated": true`.
+`backend/main/metricas.py` (`get_perf_advisor`), marcados `"simulated": true`.
 
 ## 3. "Índices" mencionados na UI — texto/dado estático
 

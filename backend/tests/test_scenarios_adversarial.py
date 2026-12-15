@@ -73,7 +73,10 @@ def resolve(value, path):
 @pytest.fixture
 def clock(monkeypatch):
     offset = {"s": 0.0}
-    monkeypatch.setattr(main, "time", SimpleNamespace(time=lambda: real_time.time() + offset["s"]))
+    fake = SimpleNamespace(time=lambda: real_time.time() + offset["s"])
+    # main is a package: every submodule that imports time gets the fake clock
+    for owner in main._IMPORTADOS["time"]:
+        monkeypatch.setattr(getattr(main, owner), "time", fake)
     yield offset
 
 

@@ -87,7 +87,7 @@ status/duração simulados) ou descartar (`DELETE
 ## Agents (`Agents.jsx`)
 
 Lista `STATE["agents"]` — um por nó provisionado, criado automaticamente
-quando um cluster é criado (`_register_agents` em `backend/main.py`) e
+quando um cluster é criado (`_register_agents` em `backend/main/ciclo.py`) e
 removido quando o cluster é deletado (`_drop_agents`). Botão "Upgrade All"
 (`POST /api/agents/upgrade`) leva todos de `AGENT_SEED` (`109.0.0.9285-1`,
 Ops Manager 9.0.0) para `AGENT_LATEST` (`109.0.1.9309-1`, Ops Manager 9.0.1); o
@@ -144,7 +144,7 @@ Abaixo, o painel **"Prova no MongoDB real"** (`frontend/src/components/LabPanel.
 Painel de operações em andamento (`GET /api/realtime/{id}`, polling 1x/s
 com as mesmas regras de visibilidade/anti-sobreposição de Metrics).
 Operações fictícias avançam, terminam sozinhas e são substituídas por
-novas (lógica em `backend/main.py`). Botão "Kill" por operação
+novas (lógica em `backend/main/`). Botão "Kill" por operação
 chama `POST /api/realtime/{id}/kill/{opid}` — a operação some de verdade da
 lista em memória (`_RT_OPS`), não é só efeito visual.
 
@@ -193,7 +193,7 @@ do banner do Dashboard até expirar ou até ser resolvido. Resolve (`POST
 
 `GET /api/activity` — histórico crescente de toda ação de mutação feita na
 demo (`_log_activity`, chamado por praticamente todo endpoint de escrita em
-`backend/main.py`). Exporta CSV real.
+`backend/main/`). Exporta CSV real.
 
 ## Settings (`Settings.jsx`)
 

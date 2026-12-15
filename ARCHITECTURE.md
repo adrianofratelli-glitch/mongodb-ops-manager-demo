@@ -39,7 +39,7 @@ O Vite faz proxy de `/api` → backend (porta 8077) automaticamente em dev.
 
 ```
 backend/
-  main.py            # FastAPI — endpoints REST + mutações
+  main/              # FastAPI — endpoints REST + mutações (pacote, um submódulo por área)
   lab.py             # laboratório real do Performance Advisor (opcional, MONGODB_URI)
   data.py            # carrega o seed (frontend/src/api/seed.json) e devolve cópias
   tests/             # pytest + cenários compartilhados com o mock

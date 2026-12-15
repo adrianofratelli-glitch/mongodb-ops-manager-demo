@@ -81,13 +81,19 @@ def test_process_restart_starts_from_seed():
     """Restart do processo perde tudo que foi feito e volta ao seed, igual ao reset."""
     _exercise_everything()
     importlib.reload(data)
-    fresh = importlib.reload(main)
+    # main is a package: a restart re-imports every submodule, not just __init__
+    old = {n: m for n, m in sys.modules.items() if n == "main" or n.startswith("main.")}
+    for name in old:
+        del sys.modules[name]
     try:
+        fresh = importlib.import_module("main")
         assert fresh.STATE == data.seed()
         assert fresh._WALKS == {} and fresh._RT_OPS == {}
     finally:
-        # TestClient global continua apontando para o app recarregado
-        globals()["client"] = TestClient(fresh.app)
+        # other test modules keep the original package and its app
+        for name in [n for n in sys.modules if n == "main" or n.startswith("main.")]:
+            del sys.modules[name]
+        sys.modules.update(old)
 
 
 @pytest.mark.parametrize("name", [

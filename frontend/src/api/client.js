@@ -13,7 +13,7 @@ export const api = axios.create({
   timeout: 15000,
 })
 
-// Escritas do laboratório exigem este header (força preflight CORS; ver main.py::_lab_action).
+// Escritas do laboratório exigem este header (força preflight CORS; ver main/laboratorio.py::_lab_action).
 const LAB_HEADERS = { 'X-Lab-Action': '1' }
 
 // ── Endpoints tipados (camada de serviço — backend real via axios) ──

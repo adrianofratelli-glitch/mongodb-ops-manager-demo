@@ -18,7 +18,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r backend/requirements-dev.txt
-      - run: python -m py_compile backend/main.py backend/data.py
+      - run: python -m py_compile backend/main/*.py backend/data.py
       # In-memory simulator: the whole suite is offline (no MongoDB, no secrets).
       - run: python -m pytest -q -rs backend/tests
 
