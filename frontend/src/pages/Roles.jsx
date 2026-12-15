@@ -8,7 +8,7 @@ import ConfirmationModal from '@leafygreen-ui/confirmation-modal'
 import TextInput from '@leafygreen-ui/text-input'
 import { H3, Subtitle } from '@leafygreen-ui/typography'
 import { spacing } from '@leafygreen-ui/tokens'
-import { PageHeader, DataTable, Loading } from '../components/ui'
+import { PageHeader, DataTable, Loading, useBusy } from '../components/ui'
 import { API, errMsg } from '../api/client'
 
 const BUILTIN = ['read', 'readWrite', 'dbAdmin', 'dbOwner', 'userAdmin', 'clusterAdmin', 'clusterManager', 'clusterMonitor', 'hostManager', 'root', 'backup', 'restore', 'readAnyDatabase', 'readWriteAnyDatabase', 'userAdminAnyDatabase', 'dbAdminAnyDatabase']
@@ -19,16 +19,17 @@ export default function Roles({ toast }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [toDelete, setToDelete] = useState(null)
+  const [busy, run] = useBusy()
   const reload = () => API.roles().then(setRoles).catch(() => setLoadError(true))
   useEffect(() => { reload() }, [])
   if (loadError) return <div role="alert">Backend indisponível. <Button onClick={() => { setLoadError(false); reload() }}>Tentar novamente</Button></div>
   if (!roles) return <Loading />
 
-  const add = async () => {
+  const add = () => run(async () => {
     if (!name.trim()) { toast('Validação', 'Nome obrigatório.', 'warning'); return }
     try { await API.addRole({ name: name.trim(), priv: 'find', inherits: 'read' }); toast('Role criada', name, 'success'); setOpen(false); setName(''); reload() }
     catch (e) { toast('Erro', errMsg(e), 'warning') }
-  }
+  })
   const del = async (i) => {
     try { await API.deleteRole(i); toast('Role deletada', '', 'warning'); reload() }
     catch (e) { toast('Erro', errMsg(e), 'warning') }
@@ -59,7 +60,7 @@ export default function Roles({ toast }) {
         <TextInput label="Role Name" placeholder="ex: analyticsReadOnly" value={name} onChange={(e) => setName(e.target.value)} />
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: spacing[500] }}>
           <Button onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={add}>Create Role</Button>
+          <Button variant="primary" disabled={busy} onClick={add}>Create Role</Button>
         </div>
       </Modal>
 

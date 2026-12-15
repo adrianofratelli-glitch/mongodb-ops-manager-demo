@@ -25,7 +25,7 @@ from . import nucleo, apoio, ciclo, rotas_clusters, automacao, metricas, laborat
 # troca (monkeypatch) tem de ser feita no dono, senão não vale para quem chama.
 _DONO = {
     **dict.fromkeys(('ADMIN', 'AGENT_LATEST', 'AGENT_SEED', 'OPS_MANAGER_VERSION', 'PRODUCT', 'RELEASE_SERIES', 'RESYNC_SECONDS', 'STATE', 'STATE_LOCK', 'SUPPORT_MATRIX', 'TS_FORMATS', 'UPGRADE_SECONDS_PER_NODE', 'VERSION_PATTERN', 'app'), 'nucleo'),
-    **dict.fromkeys(('EditCluster', 'NewAlertConfig', 'NewCluster', 'NewIP', 'NewNode', 'NewRestore', 'NewRole', 'NewUser', 'UpgradeReq', '_check_known_version', '_log_activity', '_now_str', '_parse_ts', '_series', '_support_warning', '_utcnow', '_vtuple', 'find_cluster', 'health_live'), 'apoio'),
+    **dict.fromkeys(('EditCluster', 'NewAlertConfig', 'NewCluster', 'NewIP', 'NewNode', 'NewRestore', 'NewRole', 'NewUser', 'ROLE_NAME_RE', 'USER_NAME_RE', 'UpgradeReq', '_check_known_version', '_log_activity', '_now_str', '_parse_ts', '_series', '_support_warning', '_utcnow', '_vtuple', 'find_cluster', 'health_live'), 'apoio'),
     **dict.fromkeys(('_UPGRADE_ORDER', '_active_restore', '_advance_all', '_advance_upgrades', '_agent_type', '_busy_reason', '_check_upgrade', '_close_alerts_for', '_drop_agents', '_expire_resyncs', '_register_agents', '_restore_into', '_start_upgrade', '_top_alert', '_update_restore_jobs', 'get_dashboard', 'get_meta'), 'ciclo'),
     **dict.fromkeys(('add_node', 'create_cluster', 'delete_cluster', 'edit_cluster', 'list_clusters', 'resync_node', 'step_down', 'upgrade_cluster'), 'rotas_clusters'),
     **dict.fromkeys(('apply_pending', 'discard_pending', 'get_agent_logs', 'get_agents', 'get_automation', 'upgrade_agents'), 'automacao'),

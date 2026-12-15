@@ -120,4 +120,4 @@ function withCallTrace(source) {
 export const API = withCallTrace(USE_MOCK ? MockAPI : RealAPI)
 
 // Mensagem legível de erro: prefere o `detail` do FastAPI/mock ao texto do axios.
-export const errMsg = (e) => e?.response?.data?.detail || e?.message || String(e)
+export { errMsg } from './errors'

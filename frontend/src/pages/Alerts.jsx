@@ -7,7 +7,7 @@ import { Tabs, Tab } from '@leafygreen-ui/tabs'
 import { Body, Subtitle } from '@leafygreen-ui/typography'
 import { spacing } from '@leafygreen-ui/tokens'
 import { palette } from '@leafygreen-ui/palette'
-import { PageHeader, DataTable, EmptyState, Loading } from '../components/ui'
+import { PageHeader, DataTable, EmptyState, Loading, useBusy } from '../components/ui'
 import { API, errMsg } from '../api/client'
 
 const SEV = { crit: palette.red.base, warn: palette.yellow.dark2, info: palette.blue.base }
@@ -16,26 +16,27 @@ export default function Alerts({ toast, refreshCounts }) {
   const [loadError, setLoadError] = useState(false)
   const [data, setData] = useState(null)
   const [tab, setTab] = useState(0)
+  const [busy, run] = useBusy()
   const reload = () => API.alerts().then(setData).then(() => refreshCounts?.()).catch(() => setLoadError(true))
   useEffect(() => { reload() }, [])
   if (loadError) return <div role="alert">Backend indisponível. <Button onClick={() => { setLoadError(false); reload() }}>Tentar novamente</Button></div>
   if (!data) return <Loading />
 
-  const resolve = async (id) => {
+  const resolve = (id) => run(async () => {
     try { await API.resolveAlert(id); toast('Alerta resolvido', 'Movido para fechados.', 'success'); reload() }
     catch (e) { toast('Erro', errMsg(e), 'warning') }
-  }
-  const ack = async (id) => {
+  })
+  const ack = (id) => run(async () => {
     try {
       const r = await API.acknowledgeAlert(id)
       toast('Alerta reconhecido', `Notificações silenciadas por ${r.minutes} min.`, 'note')
       reload()
     } catch (e) { toast('Erro', errMsg(e), 'warning') }
-  }
-  const delCfg = async (i) => {
+  })
+  const delCfg = (i) => run(async () => {
     try { await API.deleteAlertConfig(i); toast('Config deletada', '', 'warning'); reload() }
     catch (e) { toast('Erro', errMsg(e), 'warning') }
-  }
+  })
 
   const cfgCols = [
     { header: 'Condition', render: (r) => <b>{r.cond}</b> },
@@ -43,7 +44,7 @@ export default function Alerts({ toast, refreshCounts }) {
     { header: 'Threshold', key: 'thresh' },
     { header: 'Notify', key: 'notify' },
     { header: 'Status', render: (r) => <Toggle size="small" checked={r.on} onChange={() => toast('Alerta', r.cond, 'note')} aria-label="toggle" /> },
-    { header: 'Actions', render: (r) => <Button size="xsmall" variant="dangerOutline" onClick={() => delCfg(r.id)}>Delete</Button> },
+    { header: 'Actions', render: (r) => <Button size="xsmall" variant="dangerOutline" disabled={busy} onClick={() => delCfg(r.id)}>Delete</Button> },
   ]
 
   return (
@@ -68,8 +69,8 @@ export default function Alerts({ toast, refreshCounts }) {
                   </Body>
                 </div>
                 <Body style={{ fontSize: 12, color: palette.gray.base }}>{a.time}</Body>
-                <Button size="small" disabled={!!a.acked} onClick={() => ack(a.id)}>Acknowledge</Button>
-                <Button size="small" variant="primary" onClick={() => resolve(a.id)}>Resolve</Button>
+                <Button size="small" disabled={!!a.acked || busy} onClick={() => ack(a.id)}>Acknowledge</Button>
+                <Button size="small" variant="primary" disabled={busy} onClick={() => resolve(a.id)}>Resolve</Button>
               </Card>
             ))}
           </div>

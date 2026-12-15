@@ -106,14 +106,21 @@ class UpgradeReq(BaseModel):
     target_version: str = Field(max_length=32, pattern=nucleo.VERSION_PATTERN)
 
 
+# Name rules live in the routes, not in Field(pattern=...): a pydantic 422 carries a list of
+# objects and an English message, while mock.js answers one string in Portuguese. The routes
+# raise the same text as the mock. The 4096 cap only keeps absurd bodies out.
+USER_NAME_RE = re.compile(r"[A-Za-z0-9._@-]{1,128}")
+ROLE_NAME_RE = re.compile(r"[A-Za-z0-9._-]{1,128}")
+
+
 class NewUser(BaseModel):
-    name: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._@-]+$")
+    name: str = Field(default="", max_length=4096)
     auth: Literal["SCRAM-SHA-1", "SCRAM-SHA-256", "LDAP", "X.509"] = "SCRAM-SHA-256"
     role: str = Field(default="read@analytics", min_length=3, max_length=128)
 
 
 class NewRole(BaseModel):
-    name: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9._-]+$")
+    name: str = Field(default="", max_length=4096)
     priv: str = Field(default="find", min_length=1, max_length=128)
     inherits: str = Field(default="(none)", max_length=128)
 

@@ -135,6 +135,17 @@ async function demoRun(run) {
   await page.waitForTimeout(300)
   check(`${P} role removida por nome`, (await page.getByText('analyticsReadOnly').count()) === 0)
 
+  // Users: nome que o backend recusa na validação (422 com lista do pydantic) vira
+  // toast legível; antes o objeto chegava ao toast e a tela inteira caía (React #31).
+  await nav(page, 'Database Users')
+  await page.getByRole('button', { name: 'Add Database User' }).click()
+  await page.getByRole('textbox').first().fill('joão silva')
+  await page.getByRole('button', { name: 'Create User' }).click()
+  await page.waitForTimeout(500)
+  const uToasts = await toastText(page)
+  check(`${P} nome inválido de usuário vira toast, tela segue viva`, /Erro/.test(uToasts) && await page.getByRole('button', { name: 'Create User' }).isVisible(), uToasts.slice(0, 200))
+  await page.getByRole('button', { name: 'Cancel' }).click()
+
   // Reset final: volta ao inicial
   await nav(page, 'Project Settings')
   await page.getByRole('button', { name: 'Reset Demo' }).click()

@@ -42,6 +42,7 @@ CALLS = {
     "resolveAlert": lambda aid: ("post", f"/api/alerts/{aid}/resolve", None),
     "addAlertConfig": lambda b: ("post", "/api/alerts/configs", b),
     "deleteAlertConfig": lambda cid: ("delete", f"/api/alerts/configs/{cid}", None),
+    "addUser": lambda b: ("post", "/api/users", b),
     "addRole": lambda b: ("post", "/api/roles", b),
     "deleteRole": lambda name: ("delete", f"/api/roles/{quote(name)}", None),
     "addIp": lambda b: ("post", "/api/security/ip", b),

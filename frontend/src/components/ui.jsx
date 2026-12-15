@@ -3,7 +3,22 @@ import Card from '@leafygreen-ui/card'
 import { palette } from '@leafygreen-ui/palette'
 import { spacing } from '@leafygreen-ui/tokens'
 import { useDarkMode } from '@leafygreen-ui/leafygreen-provider'
+import { useRef, useState } from 'react'
 import MongoLeaf from './MongoLeaf'
+
+// One mutation at a time per page. The ref blocks the second click of a double
+// click before React re-renders; `busy` only drives the disabled state.
+export function useBusy() {
+  const lock = useRef(false)
+  const [busy, setBusy] = useState(false)
+  const run = async (fn) => {
+    if (lock.current) return
+    lock.current = true
+    setBusy(true)
+    try { return await fn() } finally { lock.current = false; setBusy(false) }
+  }
+  return [busy, run]
+}
 
 export function PageHeader({ title, subtitle, actions }) {
   return (

@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Refactor: `backend/main.py` (1,314 lines) is now the `backend/main/` package with nine submodules (`nucleo`, `apoio`, `ciclo`, `rotas_clusters`, `automacao`, `metricas`, `laboratorio`, `backups`, `alertas_acesso`), each under 250 lines. `uvicorn main:app` and the OpenAPI document (route order included) are unchanged. Each name lives in one submodule; reading `main.X` resolves in its owner, assigning on the package raises and names the owner. Tests patch the owner; the fake clock goes to every submodule that imports `time`; the restart test re-imports the whole package and puts the original back.
+- Fix (UI): a double click on Upgrade All, Apply/Discard, Kill, Create Index, Acknowledge/Resolve, alert config Delete, IP Remove and Create User/Role sent two requests; the second failed (404/409) and showed a false error toast. New `useBusy()` in `components/ui.jsx` runs one mutation at a time per page (a ref blocks the second click before React re-renders).
+- Fix (UI): a pydantic 422 (`detail` is a list of objects) reached the toast as an object and React unmounted the whole app (error #31), for example creating the user "joão silva". `errMsg()` moved to `frontend/src/api/errors.js` and always returns text; `npm run test:unit` covers the three FastAPI shapes and runs in CI.
+- Fix (API): user and role names are validated in the route and answer the same Portuguese message as the mock ("Username inválido.", "Nome de role inválido.") instead of the English pydantic list. New shared scenario in `backend/tests/scenarios_adversarial.json`.
+- Tests: backend 78 → 79 passed (+6 live skipped), mock parity 18 → 19, E2E mock and bridge 47 → 49 checks, unit 4.
 
 - GitHub Pages is now published by `.github/workflows/pages.yml` after CI passes on every push to `main` (Pages source: GitHub Actions). The manual `deploy-pages.sh` flow had left the public mock at 1.2.1 while `main` was at 1.4.0; the `gh-pages` branch is no longer used and `deploy-pages.sh` only re-runs the workflow.
 

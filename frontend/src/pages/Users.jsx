@@ -9,7 +9,7 @@ import TextInput from '@leafygreen-ui/text-input'
 import { Select, Option } from '@leafygreen-ui/select'
 import { H3 } from '@leafygreen-ui/typography'
 import { spacing } from '@leafygreen-ui/tokens'
-import { PageHeader, DataTable, Loading } from '../components/ui'
+import { PageHeader, DataTable, Loading, useBusy } from '../components/ui'
 import { API, errMsg } from '../api/client'
 
 export default function Users({ toast }) {
@@ -20,16 +20,17 @@ export default function Users({ toast }) {
   const [auth, setAuth] = useState('SCRAM-SHA-256')
   const [role, setRole] = useState('read@analytics')
   const [toDelete, setToDelete] = useState(null)
+  const [busy, run] = useBusy()
   const reload = () => API.users().then(setUsers).catch(() => setLoadError(true))
   useEffect(() => { reload() }, [])
   if (loadError) return <div role="alert">Backend indisponível. <Button onClick={() => { setLoadError(false); reload() }}>Tentar novamente</Button></div>
   if (!users) return <Loading />
 
-  const add = async () => {
+  const add = () => run(async () => {
     if (!name.trim()) { toast('Validação', 'Username obrigatório.', 'warning'); return }
     try { await API.addUser({ name: name.trim(), auth, role }); toast('Usuário criado', name, 'success'); setOpen(false); setName(''); reload() }
     catch (e) { toast('Erro', errMsg(e), 'warning') }
-  }
+  })
   const del = async (n) => {
     try { await API.deleteUser(n); toast('Usuário removido', n, 'warning'); reload() }
     catch (e) { toast('Erro', errMsg(e), 'warning') }
@@ -74,7 +75,7 @@ export default function Users({ toast }) {
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: spacing[500] }}>
           <Button onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={add}>Create User</Button>
+          <Button variant="primary" disabled={busy} onClick={add}>Create User</Button>
         </div>
       </Modal>
 

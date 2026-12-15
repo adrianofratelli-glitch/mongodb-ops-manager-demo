@@ -101,6 +101,8 @@ def add_user(req: apoio.NewUser):
         name = req.name.strip()
         if not name:
             raise HTTPException(422, "Username é obrigatório.")
+        if not apoio.USER_NAME_RE.fullmatch(name):
+            raise HTTPException(422, "Username inválido.")
         if any(x["name"] == name for x in nucleo.STATE["users"]):
             raise HTTPException(409, f'Usuário "{name}" já existe.')
         req.name = name
@@ -127,6 +129,8 @@ def get_roles():
 
 @nucleo.app.post("/api/roles")
 def add_role(req: apoio.NewRole):
+    if not apoio.ROLE_NAME_RE.fullmatch(req.name):
+        raise HTTPException(422, "Nome de role inválido.")
     with nucleo.STATE_LOCK:
         if any(r["name"] == req.name for r in nucleo.STATE["roles"]):
             raise HTTPException(409, f'Role "{req.name}" já existe.')

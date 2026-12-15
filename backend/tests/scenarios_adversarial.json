@@ -248,6 +248,20 @@
         {"get": "clusters", "find": {"id": "legado-60"}, "path": "warning", "equals": null},
         {"call": "upgradeCluster", "args": ["legado-60", {"target_version": "7.0.5"}], "expect": "ok"}
       ]
+    },
+    {
+      "name": "Nome inválido de usuário e role: mesma mensagem legível no backend e no mock",
+      "steps": [
+        {"call": "addUser", "args": [{"name": "joão silva"}], "expect": {"status": 422, "contains": "Username inválido."}},
+        {"call": "addUser", "args": [{"name": "x'; drop //"}], "expect": {"status": 422, "contains": "Username inválido."}},
+        {"call": "addUser", "args": [{"name": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"}], "expect": {"status": 422, "contains": "Username inválido."}},
+        {"call": "addUser", "args": [{"name": "   "}], "expect": {"status": 422, "contains": "Username é obrigatório."}},
+        {"call": "addUser", "args": [{"name": "ok.user_1"}], "expect": "ok"},
+        {"call": "addRole", "args": [{"name": "papel com espaço"}], "expect": {"status": 422, "contains": "Nome de role inválido."}},
+        {"call": "addRole", "args": [{"name": ""}], "expect": {"status": 422, "contains": "Nome de role inválido."}},
+        {"call": "addRole", "args": [{"name": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"}], "expect": {"status": 422, "contains": "Nome de role inválido."}},
+        {"call": "addRole", "args": [{"name": "okRole-1"}], "expect": "ok"}
+      ]
     }
   ]
 }

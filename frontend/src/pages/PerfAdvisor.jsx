@@ -7,7 +7,7 @@ import Banner from '@leafygreen-ui/banner'
 import { Subtitle, Description } from '@leafygreen-ui/typography'
 import { spacing } from '@leafygreen-ui/tokens'
 import { palette } from '@leafygreen-ui/palette'
-import { PageHeader, StatCard, Grid, DataTable, Loading } from '../components/ui'
+import { PageHeader, StatCard, Grid, DataTable, Loading, useBusy } from '../components/ui'
 import { API, errMsg } from '../api/client'
 import LabPanel from '../components/LabPanel'
 
@@ -15,16 +15,17 @@ const IMPACT = { high: ['red', 'High'], med: ['yellow', 'Medium'], low: ['blue',
 
 export default function PerfAdvisor({ toast, refreshCounts }) {
   const [loadError, setLoadError] = useState(false)
+  const [busy, run] = useBusy()
   const [data, setData] = useState(null)
   const reload = () => API.perfAdvisor().then(setData).then(() => refreshCounts?.()).catch(() => setLoadError(true))
   useEffect(() => { reload() }, [])
   if (loadError) return <div role="alert">Backend indisponível. <Button onClick={() => { setLoadError(false); reload() }}>Tentar novamente</Button></div>
   if (!data) return <Loading />
 
-  const createIdx = async (i, s) => {
+  const createIdx = (i, s) => run(async () => {
     try { await API.createIndex(i); toast('Index criado!', `${s.idx} em ${s.ns}`, 'success'); reload() }
     catch (e) { toast('Erro', errMsg(e), 'warning') }
-  }
+  })
 
   const idxCols = [
     { header: 'Impact', render: (r) => { const [v, l] = IMPACT[r.impact] || IMPACT.low; return <Badge variant={v}>{l}</Badge> } },
@@ -32,7 +33,7 @@ export default function PerfAdvisor({ toast, refreshCounts }) {
     { header: 'Suggested Index', render: (r) => <code style={{ color: palette.green.dark1 }}>{r.idx}</code> },
     { header: 'Queries', render: (r) => `${r.queries} queries` },
     { header: 'Est. Improvement', render: (r) => <span style={{ fontSize: 12, color: palette.green.dark1 }}>{r.improvement}</span> },
-    { header: 'Actions', render: (r) => <Button size="xsmall" variant="primary" onClick={() => createIdx(r.id, r)}>Create Index</Button> },
+    { header: 'Actions', render: (r) => <Button size="xsmall" variant="primary" disabled={busy} onClick={() => createIdx(r.id, r)}>Create Index</Button> },
   ]
   const slowCols = [
     { header: 'Namespace', render: (r) => <code>{r.ns}</code> },

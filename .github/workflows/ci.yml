@@ -36,6 +36,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run test:parity
+      - run: npm run test:unit
       - run: npm run build
       - run: npm run build:pages
       # UI end-to-end against the GitHub Pages mock (Playwright serves the build itself).

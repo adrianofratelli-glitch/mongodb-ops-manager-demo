@@ -46,7 +46,7 @@ backend/
   requirements.txt
 frontend/
   src/
-    api/client.js    # camada axios (todos os endpoints tipados) + errMsg()
+    api/client.js    # camada axios (todos os endpoints tipados); errMsg() vem de api/errors.js
     api/mock.js      # mesma API 100% no cliente, para o build do GitHub Pages
     api/seed.json    # estado inicial único dos dois modos
     api/lab_scenarios.json  # queries e índices do laboratório (backend e mock)

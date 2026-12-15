@@ -5,7 +5,7 @@ import Toggle from '@leafygreen-ui/toggle'
 import { Subtitle, Body, Description } from '@leafygreen-ui/typography'
 import { spacing } from '@leafygreen-ui/tokens'
 import { palette } from '@leafygreen-ui/palette'
-import { PageHeader, Grid, DataTable, Loading } from '../components/ui'
+import { PageHeader, Grid, DataTable, Loading, useBusy } from '../components/ui'
 import { API, errMsg } from '../api/client'
 
 function AuthRow({ title, desc, checked, onChange }) {
@@ -24,19 +24,20 @@ export default function Auth({ toast }) {
   const [loadError, setLoadError] = useState(false)
   const [ips, setIps] = useState(null)
   const [mech, setMech] = useState({ scram256: true, scram1: false, x509: true, ldap: false, kerberos: false, tls: true, rest: true, kmip: false })
+  const [busy, run] = useBusy()
   const reload = () => API.ips().then(setIps).catch(() => setLoadError(true))
   useEffect(() => { reload() }, [])
   if (loadError) return <div role="alert">Backend indisponível. <Button onClick={() => { setLoadError(false); reload() }}>Tentar novamente</Button></div>
   if (!ips) return <Loading />
 
   const flip = (k, name) => { setMech((m) => ({ ...m, [k]: !m[k] })); toast(name, mech[k] ? 'Desabilitado' : 'Habilitado', mech[k] ? 'warning' : 'success') }
-  const delIp = async (i) => { try { await API.deleteIp(i); toast('IP removido', '', 'warning'); reload() } catch (e) { toast('Erro', errMsg(e), 'warning') } }
+  const delIp = (i) => run(async () => { try { await API.deleteIp(i); toast('IP removido', '', 'warning'); reload() } catch (e) { toast('Erro', errMsg(e), 'warning') } })
 
   const ipCols = [
     { header: 'IP / CIDR', render: (r) => <code>{r.ip}</code> },
     { header: 'Comment', key: 'comment' },
     { header: 'Added', key: 'added' },
-    { header: 'Actions', render: (r) => <Button size="xsmall" variant="dangerOutline" onClick={() => delIp(r.ip)}>Remove</Button> },
+    { header: 'Actions', render: (r) => <Button size="xsmall" variant="dangerOutline" disabled={busy} onClick={() => delIp(r.ip)}>Remove</Button> },
   ]
 
   return (

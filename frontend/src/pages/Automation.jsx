@@ -4,18 +4,19 @@ import Badge from '@leafygreen-ui/badge'
 import Button from '@leafygreen-ui/button'
 import { Subtitle } from '@leafygreen-ui/typography'
 import { spacing } from '@leafygreen-ui/tokens'
-import { PageHeader, StatCard, Grid, DataTable, Loading, EmptyState } from '../components/ui'
+import { PageHeader, StatCard, Grid, DataTable, Loading, EmptyState, useBusy } from '../components/ui'
 import { API, errMsg } from '../api/client'
 
 export default function Automation({ toast, refreshCounts }) {
   const [loadError, setLoadError] = useState(false)
+  const [busy, run] = useBusy()
   const [data, setData] = useState(null)
   const reload = () => API.automation().then(setData).then(() => refreshCounts?.()).catch(() => setLoadError(true))
   useEffect(() => { reload() }, [])
   if (loadError) return <div role="alert">Backend indisponível. <Button onClick={() => { setLoadError(false); reload() }}>Tentar novamente</Button></div>
   if (!data) return <Loading />
 
-  const apply = async (pid, desc) => {
+  const apply = (pid, desc) => run(async () => {
     try {
       const r = await API.applyPending(pid)
       if (r.rolling) toast('Rolling upgrade iniciado', `${desc} — um processo por vez (~${r.seconds}s simulados); acompanhe em Deployments`, 'success')
@@ -23,11 +24,11 @@ export default function Automation({ toast, refreshCounts }) {
       reload()
     }
     catch (e) { toast('Não aplicada', errMsg(e), 'warning'); reload() }
-  }
-  const discard = async (pid) => {
+  })
+  const discard = (pid) => run(async () => {
     try { await API.discardPending(pid); toast('Mudança descartada', '', 'warning'); reload() }
     catch (e) { toast('Erro', errMsg(e), 'warning') }
-  }
+  })
 
   const pendCols = [
     { header: 'Cluster', render: (r) => <b>{r.cluster}</b> },
@@ -37,8 +38,8 @@ export default function Automation({ toast, refreshCounts }) {
     { header: 'Time', key: 'time' },
     { header: 'Actions', render: (r) => (
       <div style={{ display: 'flex', gap: 6 }}>
-        <Button size="xsmall" variant="primary" onClick={() => apply(r.id, r.desc)}>Apply</Button>
-        <Button size="xsmall" variant="dangerOutline" onClick={() => discard(r.id)}>Discard</Button>
+        <Button size="xsmall" variant="primary" disabled={busy} onClick={() => apply(r.id, r.desc)}>Apply</Button>
+        <Button size="xsmall" variant="dangerOutline" disabled={busy} onClick={() => discard(r.id)}>Discard</Button>
       </div>
     ) },
   ]

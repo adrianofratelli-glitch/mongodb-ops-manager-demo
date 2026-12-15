@@ -7,7 +7,7 @@ import { Subtitle, Body, Description } from '@leafygreen-ui/typography'
 import { spacing } from '@leafygreen-ui/tokens'
 import { palette } from '@leafygreen-ui/palette'
 import { useDarkMode } from '@leafygreen-ui/leafygreen-provider'
-import { PageHeader, StatCard, Grid, DataTable, Loading } from '../components/ui'
+import { PageHeader, StatCard, Grid, DataTable, Loading, useBusy } from '../components/ui'
 import { API, errMsg } from '../api/client'
 
 function Bar({ pct }) {
@@ -25,6 +25,7 @@ export default function Realtime({ toast }) {
   const [rt, setRt] = useState(null)
   const [paused, setPaused] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const [busy, run] = useBusy()
   const [offline, setOffline] = useState(false)
   const loadClusters = () => API.clusters()
     .then((cs) => { setOffline(false); setClusters(cs); setCid((cur) => (cs.some((c) => c.id === cur) ? cur : cs[0]?.id)); setLoaded(true) })
@@ -53,13 +54,13 @@ export default function Realtime({ toast }) {
     return () => { vivo = false; clearInterval(id) }
   }, [cid, paused])
 
-  const kill = async (opid) => {
+  const kill = (opid) => run(async () => {
     try {
       await API.killOp(cid, opid)
       toast('Operação encerrada', `db.killOp(${opid}) executado.`, 'warning')
       setRt((cur) => (cur ? { ...cur, in_progress: cur.in_progress.filter((o) => o.opid !== opid) } : cur))
     } catch (e) { toast('Erro', errMsg(e), 'warning') }
-  }
+  })
 
 
   if (offline) {
@@ -100,7 +101,7 @@ export default function Realtime({ toast }) {
     { header: 'Namespace', render: (r) => <code style={{ fontSize: 12 }}>{r.ns}</code> },
     { header: 'Client', render: (r) => <span style={{ fontSize: 12, color: palette.gray.base }}>{r.client || '—'}</span> },
     { header: 'Running', render: (r) => <span style={{ color: r.secs > 2 ? palette.yellow.dark2 : undefined }}>{r.secs}s</span> },
-    { header: 'Actions', render: (r) => <Button size="xsmall" variant="dangerOutline" onClick={() => kill(r.opid)}>Kill</Button> },
+    { header: 'Actions', render: (r) => <Button size="xsmall" variant="dangerOutline" disabled={busy} onClick={() => kill(r.opid)}>Kill</Button> },
   ]
   const hotCols = [
     { header: 'Namespace', render: (r) => <code>{r.ns}</code> },
