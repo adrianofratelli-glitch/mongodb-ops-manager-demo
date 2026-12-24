@@ -29,7 +29,7 @@ def test_banco_padrao_e_test_e_nome_com_ancora(monkeypatch):
     monkeypatch.setenv("MONGODB_URI", "mongodb://127.0.0.1:1/")
     monkeypatch.delenv("OPSMGR_LAB_DB", raising=False)
     assert lab.config()["db"] == "opsmgr_lab_test"
-    for bad in ("finscope", "admin", "opsmgr-lab", "x_opsmgr_lab_test", "opsmgr_labprod", "opsmgr_lab_", "opsmgr_lab_Test"):
+    for bad in ("outra_pov", "admin", "opsmgr-lab", "x_opsmgr_lab_test", "opsmgr_labprod", "opsmgr_lab_", "opsmgr_lab_Test"):
         monkeypatch.setenv("OPSMGR_LAB_DB", bad)
         cfg = lab.config()
         assert cfg["enabled"] is False, bad
