@@ -5,6 +5,8 @@ const require = createRequire(import.meta.url)
 
 // Em dev, /api é redirecionado para o backend FastAPI (porta 8077).
 // base: '/' em dev/local; '/mongodb-ops-manager-demo/' no build do GitHub Pages (via VITE_BASE).
+const apiTarget = process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8077'
+
 export default defineConfig({
   base: process.env.VITE_BASE || '/',
   // Alguns transitive deps do LeafyGreen (@emotion/server →
@@ -38,7 +40,7 @@ export default defineConfig({
     port: 5377,
     strictPort: true,
     proxy: {
-      '/api': 'http://127.0.0.1:8077',
+      '/api': apiTarget,
     },
   },
   preview: {
@@ -46,7 +48,7 @@ export default defineConfig({
     port: 5377,
     strictPort: true,
     proxy: {
-      '/api': 'http://127.0.0.1:8077',
+      '/api': apiTarget,
     },
   },
   // Pré-otimiza TODAS as deps LeafyGreen no startup, evitando o reload/tela-branca

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Dev: the Vite proxy target can be set with `VITE_API_PROXY_TARGET` (default unchanged), so a second copy on other ports talks to its own backend.
 - Refactor: `backend/main.py` (1,314 lines) is now the `backend/main/` package with nine submodules (`nucleo`, `apoio`, `ciclo`, `rotas_clusters`, `automacao`, `metricas`, `laboratorio`, `backups`, `alertas_acesso`), each under 250 lines. `uvicorn main:app` and the OpenAPI document (route order included) are unchanged. Each name lives in one submodule; reading `main.X` resolves in its owner, assigning on the package raises and names the owner. Tests patch the owner; the fake clock goes to every submodule that imports `time`; the restart test re-imports the whole package and puts the original back.
 - Fix (UI): a double click on Upgrade All, Apply/Discard, Kill, Create Index, Acknowledge/Resolve, alert config Delete, IP Remove and Create User/Role sent two requests; the second failed (404/409) and showed a false error toast. New `useBusy()` in `components/ui.jsx` runs one mutation at a time per page (a ref blocks the second click before React re-renders).
 - Fix (UI): a pydantic 422 (`detail` is a list of objects) reached the toast as an object and React unmounted the whole app (error #31), for example creating the user "joão silva". `errMsg()` moved to `frontend/src/api/errors.js` and always returns text; `npm run test:unit` covers the three FastAPI shapes and runs in CI.
